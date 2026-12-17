@@ -91,6 +91,14 @@ body {
   background: var(--verde-claro); padding: 10px 12px; border-radius: 10px; margin: 0 0 12px;
 }
 .sin-resultados { color: var(--suave); text-align: center; }
+.advertencia {
+  margin: 0 0 18px; padding: 16px 18px; text-align: center;
+  font-size: 1.35rem; font-weight: 800; line-height: 1.35; color: #fff;
+  background: var(--rojo); border: 3px solid var(--dorado); border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(184, 50, 42, .35);
+  animation: latido 1.6s ease-in-out 3;
+}
+@keyframes latido { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
 
 /* Resultado */
 .revelado { text-align: center; padding: 10px 0; }
@@ -329,14 +337,14 @@ body {
         </button>`).join('');
 
       return `
+        <p class="advertencia" role="alert">⚠️ Tocá SOLO tu nombre.<br>¡No toques el de otro que arruinás la sorpresa! 😅</p>
         <h2>¿Quién sos?</h2>
         ${yaVisto !== null ? `
           <p class="recordatorio"><span>👋 En este celular ya viste el tuyo, <strong>${esc(nombres[yaVisto])}</strong>.</span>
             <button class="boton chico" data-accion="elegir" data-indice="${yaVisto}">Ver de nuevo</button></p>` : ''}
         <input class="buscador" data-buscar type="search" placeholder="🔎 Buscá tu nombre…" aria-label="Buscá tu nombre" autocomplete="off">
         <div class="lista-nombres">${botones}</div>
-        <p class="sin-resultados" hidden>No aparece ese nombre. Fijate cómo te anotó el organizador.</p>
-        <p class="ayuda centro">Tocá tu nombre. ¡No toques el de otro que arruinás la sorpresa! 😅</p>`;
+        <p class="sin-resultados" hidden>No aparece ese nombre. Fijate cómo te anotó el organizador.</p>`;
     }
 
     _htmlRevelado({ quien, aQuien }) {
