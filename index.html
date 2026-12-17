@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amigo invisible</title>
+<style>
+:root {
+  --rojo: #b8322a;
+  --rojo-oscuro: #8f241e;
+  --verde: #1f6b4f;
+  --verde-claro: #e6f2ec;
+  --dorado: #d9a441;
+  --fondo: #f7f1e8;
+  --tarjeta: #ffffff;
+  --texto: #2b2622;
+  --suave: #6f665e;
+  --borde: #e5dccf;
+  --radio: 14px;
+  --sombra: 0 2px 10px rgba(60, 40, 20, .08);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--texto);
+  background:
+    radial-gradient(circle at 10% 0%, rgba(184, 50, 42, .08), transparent 40%),
+    radial-gradient(circle at 90% 10%, rgba(31, 107, 79, .08), transparent 40%),
+    var(--fondo);
+  min-height: 100vh;
+  line-height: 1.45;
+}
+
+.contenedor { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
+
+/* Cabecera */
+.cabecera { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+.cabecera .logo {
+  font-size: 34px; width: 60px; height: 60px; display: grid; place-items: center;
+  background: var(--rojo); border-radius: 16px; box-shadow: var(--sombra);
+}
+.cabecera h1 { margin: 0; font-size: 1.7rem; color: var(--rojo-oscuro); }
+.cabecera p { margin: 2px 0 0; color: var(--suave); }
+
+/* Tarjetas */
+.tarjeta {
+  background: var(--tarjeta); border: 1px solid var(--borde); border-radius: var(--radio);
+  padding: 20px; margin-bottom: 16px; box-shadow: var(--sombra);
+}
+.tarjeta h2 { margin: 0 0 14px; font-size: 1.15rem; display: flex; align-items: center; gap: 8px; }
+.tarjeta h3 { font-size: 1rem; margin: 20px 0 10px; color: var(--verde); }
+.tarjeta.destacada { border: 2px solid var(--verde); background: linear-gradient(#fff, var(--verde-claro)); }
+.tarjeta.atenuada { opacity: .75; }
+.paso {
+  display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--verde); color: #fff; font-size: .85rem;
+}
+.contador {
+  margin-left: auto; background: var(--verde-claro); color: var(--verde);
+  border-radius: 999px; padding: 2px 10px; font-size: .85rem;
+}
+
+/* Formularios */
+label { display: flex; flex-direction: column; gap: 4px; font-size: .9rem; font-weight: 600; color: var(--suave); margin-bottom: 12px; }
+input, select, textarea {
+  font: inherit; color: var(--texto); padding: 10px 12px; border: 1px solid var(--borde);
+  border-radius: 10px; background: #fffdf9; width: 100%;
+}
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--dorado); outline-offset: 1px; }
+input:disabled, select:disabled, textarea:disabled { background: #f3efe9; color: var(--suave); }
+textarea { resize: vertical; }
+.grilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0 12px; }
+
+.fila-agregar { display: flex; gap: 8px; margin-bottom: 14px; }
+.fila-agregar input { flex: 1; }
+
+/* Botones */
+.boton {
+  font: inherit; font-weight: 600; cursor: pointer; border-radius: 10px; padding: 10px 16px;
+  border: 1px solid var(--borde); background: #fff; color: var(--texto);
+  text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  transition: transform .1s, background .15s;
+}
+.boton:hover:not(:disabled) { transform: translateY(-1px); }
+.boton:disabled { opacity: .5; cursor: not-allowed; }
+.boton.principal { background: var(--rojo); border-color: var(--rojo); color: #fff; }
+.boton.principal:hover:not(:disabled) { background: var(--rojo-oscuro); }
+.boton.peligro { color: var(--rojo); border-color: var(--rojo); background: transparent; }
+.boton.grande { font-size: 1.1rem; padding: 14px 28px; width: 100%; max-width: 360px; }
+.boton.chico { padding: 6px 10px; font-size: .85rem; }
+.boton.icono { padding: 6px 10px; color: var(--suave); }
+.boton.whatsapp { background: #25d366; border-color: #25d366; color: #fff; }
+.enlace { background: none; border: none; color: var(--suave); text-decoration: underline; cursor: pointer; font: inherit; }
+
+.acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.centro { text-align: center; }
+.derecha { text-align: right; margin-top: 16px; }
+
+/* Participantes */
+.lista { list-style: none; padding: 0; margin: 0; }
+.participante {
+  display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--borde);
+}
+.participante:last-child { border-bottom: none; }
+.avatar {
+  width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0;
+  background: var(--verde-claro); color: var(--verde); font-weight: 700;
+}
+.participante .nombre { flex: 1; font-weight: 600; overflow-wrap: anywhere; }
+.participante .pareja { flex-direction: row; align-items: center; margin: 0; font-weight: 400; }
+.participante .pareja select { width: auto; max-width: 160px; padding: 6px 8px; }
+.vacio { color: var(--suave); text-align: center; padding: 12px 0; }
+.ayuda { color: var(--suave); font-size: .85rem; margin: 10px 0 0; }
+
+[hidden] { display: none !important; }
+
+/* Participante */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { background: var(--verde-claro); color: var(--verde); padding: 4px 12px; border-radius: 999px; font-size: .9rem; }
+.mensaje { margin: 14px 0 0; padding: 12px; background: #fff6e0; border-radius: 10px; white-space: pre-wrap; }
+
+.buscador { font-size: 1.1rem; padding: 12px 14px; margin-bottom: 12px; }
+.lista-nombres { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.boton-nombre {
+  font: inherit; font-size: 1.05rem; font-weight: 600; color: var(--texto); cursor: pointer; text-align: left;
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  background: #fffdf9; border: 1px solid var(--borde); border-radius: 12px; transition: background .15s, border-color .15s;
+}
+.boton-nombre:hover, .boton-nombre:focus-visible { background: var(--verde-claro); border-color: var(--verde); }
+.boton-nombre.mio { border-color: var(--verde); }
+.etiqueta { margin-left: auto; font-size: .75rem; background: var(--verde); color: #fff; border-radius: 999px; padding: 2px 8px; }
+.recordatorio {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  background: var(--verde-claro); padding: 10px 12px; border-radius: 10px; margin: 0 0 12px;
+}
+.sin-resultados { color: var(--suave); text-align: center; }
+
+.revelado { text-align: center; padding: 10px 0; }
+.revelado p { margin: 6px 0; }
+.caja-regalo { font-size: 72px; animation: rebote 1s ease; }
+.nombre-secreto {
+  font-size: 2.2rem; font-weight: 800; color: var(--rojo); margin: 8px 0 !important;
+  animation: aparecer .8s ease .3s both; overflow-wrap: anywhere;
+}
+@keyframes rebote {
+  0% { transform: scale(.3) rotate(-20deg); opacity: 0; }
+  60% { transform: scale(1.2) rotate(8deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); }
+}
+@keyframes aparecer { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+.pie { text-align: center; margin-top: 24px; }
+
+/* Avisos */
+.aviso {
+  position: fixed; left: 50%; bottom: 20px; transform: translate(-50%, 120px);
+  background: var(--verde); color: #fff; padding: 12px 18px; border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.2); transition: transform .25s; max-width: 90vw; z-index: 10;
+}
+.aviso.error { background: var(--rojo); }
+.aviso.visible { transform: translate(-50%, 0); }
+
+@media (max-width: 520px) {
+  .participante { flex-wrap: wrap; }
+  .participante .pareja { order: 3; width: 100%; padding-left: 44px; }
+  .participante .pareja select { max-width: none; flex: 1; }
+  .lista-nombres { grid-template-columns: 1fr; }
+}
+
+</style>
+</head>
+<body>
+<main id="app" class="contenedor"></main>
+<script id="datos-sorteo" type="application/json">{"v":2,"evento":{"nombre":"Amigo invisible en familia","presupuesto":"","fecha":"","mensaje":""},"p":[{"n":"Mati","s":"1b012ed69b5416fe","c":"GkwHwZHUffqgq86jKEw9U4+eXYoXIw0t7UNerMTHt1hzkJ5ua2Yh5Q4ng+bBYFGWHrMuE95QGkPQUQY+VRk7Ng=="},{"n":"Cande","s":"36f1ae8a10108c6d","c":"5DzadgMDKtsDRIKyq4Qqax4jE4weJgG74yf3q/r96NwQmcrfpP8Co97nui+lSmnda9B9jUK3pT/hvnF4pxI9NA=="},{"n":"Alvaro","s":"1e73196123b2eb82","c":"yz7GeYZIwIiJeZr8+1jbdv+Tuxjl+diBotPGxMyzh5CXo7LlsA/1lEuNlcADg4o7RnsaUSbMryuDdZ9RbyVRAw=="}],"creado":"2026-12-16T23:47:42.055Z"}</script>
+<script>
+/**
+ * Utilidades de azar criptográficamente seguras (crypto.getRandomValues).
+ */
+(function (AI) {
+  'use strict';
+
+  function enteroAleatorio(max) {
+    const a = new Uint32Array(1);
+    crypto.getRandomValues(a);
+    return a[0] % max;
+  }
+
+  /** Fisher-Yates: devuelve una copia mezclada. */
+  function mezclar(lista) {
+    const copia = lista.slice();
+    for (let i = copia.length - 1; i > 0; i--) {
+      const j = enteroAleatorio(i + 1);
+      [copia[i], copia[j]] = [copia[j], copia[i]];
+    }
+    return copia;
+  }
+
+  function nuevoId() {
+    return Date.now().toString(36) + '-' + enteroAleatorio(1e9).toString(36);
+  }
+
+  AI.Azar = { enteroAleatorio, mezclar, nuevoId };
+})(window.AI = window.AI || {});
+
+</script>
+<script>
+/**
+ * Ofuscación liviana, sin dependencias, que funciona incluso abriendo el
+ * archivo localmente (file://).
+ *
+ * Cada resultado se guarda mezclado con una clave derivada del nombre de quien
+ * regala + una sal aleatoria. Así, mirando el archivo por dentro, no se ve
+ * ningún resultado: hay que elegir el nombre en la app para verlo.
+ * El texto se rellena a un largo fijo para no filtrar el largo del nombre.
+ */
+(function (AI) {
+  'use strict';
+
+  const ITERACIONES = 5000;
+  const LARGO_BLOQUE = 64;
+  const PREFIJO = 'AI|';
+  const MAX_BYTES = LARGO_BLOQUE - PREFIJO.length;
+
+  function cyrb128(str) {
+    let h1 = 1779033703, h2 = 3144134277, h3 = 1013904242, h4 = 2773480762;
+    for (let i = 0, k; i < str.length; i++) {
+      k = str.charCodeAt(i);
+      h1 = h2 ^ Math.imul(h1 ^ k, 597399067);
+      h2 = h3 ^ Math.imul(h2 ^ k, 2869860233);
+      h3 = h4 ^ Math.imul(h3 ^ k, 951274213);
+      h4 = h1 ^ Math.imul(h4 ^ k, 2716044179);
+    }
+    h1 = Math.imul(h3 ^ (h1 >>> 18), 597399067);
+    h2 = Math.imul(h4 ^ (h2 >>> 22), 2869860233);
+    h3 = Math.imul(h1 ^ (h3 >>> 17), 951274213);
+    h4 = Math.imul(h2 ^ (h4 >>> 19), 2716044179);
+    h1 ^= (h2 ^ h3 ^ h4); h2 ^= h1; h3 ^= h1; h4 ^= h1;
+    return [h1 >>> 0, h2 >>> 0, h3 >>> 0, h4 >>> 0];
+  }
+
+  function sfc32(a, b, c, d) {
+    return function () {
+      a |= 0; b |= 0; c |= 0; d |= 0;
+      const t = (a + b | 0) + d | 0;
+      d = d + 1 | 0;
+      a = b ^ b >>> 9;
+      b = c + (c << 3) | 0;
+      c = (c << 21 | c >>> 11);
+      c = c + t | 0;
+      return t >>> 0;
+    };
+  }
+
+  function flujoDeClave(llave, sal, n) {
+    let h = cyrb128(sal + ':' + llave);
+    for (let i = 0; i < ITERACIONES; i++) h = cyrb128(h.join('.') + llave + sal);
+    const rnd = sfc32(h[0], h[1], h[2], h[3]);
+    for (let i = 0; i < 16; i++) rnd();
+    const salida = new Uint8Array(n);
+    for (let i = 0; i < n; i++) salida[i] = rnd() & 255;
+    return salida;
+  }
+
+  function bytesABase64(bytes) {
+    let bin = '';
+    bytes.forEach(b => { bin += String.fromCharCode(b); });
+    return btoa(bin);
+  }
+
+  function base64ABytes(b64) {
+    return Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  }
+
+  function generarSal() {
+    const b = new Uint8Array(8);
+    crypto.getRandomValues(b);
+    return Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+  }
+
+  function bytesDeTexto(texto) {
+    return new TextEncoder().encode(texto).length;
+  }
+
+  function cifrar(texto, llave, sal) {
+    const datos = new TextEncoder().encode(PREFIJO + texto);
+    if (datos.length > LARGO_BLOQUE) throw new Error('Texto demasiado largo para cifrar.');
+    const bloque = new Uint8Array(LARGO_BLOQUE);
+    bloque.set(datos);
+    const clave = flujoDeClave(String(llave), sal, LARGO_BLOQUE);
+    for (let i = 0; i < LARGO_BLOQUE; i++) bloque[i] ^= clave[i];
+    return bytesABase64(bloque);
+  }
+
+  /** Devuelve el texto, o null si la llave no es la correcta. */
+  function descifrar(cifrado, llave, sal) {
+    let bloque;
+    try { bloque = base64ABytes(cifrado); } catch (e) { return null; }
+    const clave = flujoDeClave(String(llave), sal, bloque.length);
+    for (let i = 0; i < bloque.length; i++) bloque[i] ^= clave[i];
+    let fin = bloque.length;
+    while (fin > 0 && bloque[fin - 1] === 0) fin--;
+    const texto = new TextDecoder().decode(bloque.subarray(0, fin));
+    return texto.startsWith(PREFIJO) ? texto.slice(PREFIJO.length) : null;
+  }
+
+  AI.Cifrado = { cifrar, descifrar, generarSal, bytesDeTexto, MAX_BYTES };
+})(window.AI = window.AI || {});
+
+</script>
+<script>
+/**
+ * Base de los modelos: avisa a quien esté suscripto cuando cambia el estado.
+ * Así el modelo no conoce a las vistas (patrón Observer dentro de MVC).
+ */
+(function (AI) {
+  'use strict';
+
+  class Observable {
+    constructor() {
+      this._suscriptores = [];
+    }
+
+    suscribir(fn) {
+      this._suscriptores.push(fn);
+      return () => { this._suscriptores = this._suscriptores.filter(f => f !== fn); };
+    }
+
+    notificar() {
+      this._suscriptores.forEach(fn => fn(this));
+    }
+  }
+
+  AI.Observable = Observable;
+})(window.AI = window.AI || {});
+
+</script>
+<script>
+/**
+ * Lógica pura del sorteo: decide quién le regala a quién.
+ * Reglas:
+ *  - Nadie se regala a sí mismo.
+ *  - Las parejas no se regalan entre sí.
+ *  - Si se puede, se evitan los "cruces" (A→B y B→A).
+ */
+(function (AI) {
+  'use strict';
+
+  function intentar(participantes, evitarCruces) {
+    const dadores = AI.Azar.mezclar(participantes);
+    const usados = new Set();
+    const asignacion = new Map();
+
+    const prohibido = (dador, receptor) =>
+      dador.id === receptor.id ||
+      dador.pareja === receptor.id ||
+      receptor.pareja === dador.id ||
+      (evitarCruces && asignacion.get(receptor.id) === dador.id);
+
+    function asignarDesde(i) {
+      if (i === dadores.length) return true;
+      const dador = dadores[i];
+      for (const receptor of AI.Azar.mezclar(participantes)) {
+        if (usados.has(receptor.id) || prohibido(dador, receptor)) continue;
+        usados.add(receptor.id);
+        asignacion.set(dador.id, receptor.id);
+        if (asignarDesde(i + 1)) return true;
+        usados.delete(receptor.id);
+        asignacion.delete(dador.id);
+      }
+      return false;
+    }
+
+    return asignarDesde(0) ? asignacion : null;
+  }
+
+  /** @returns {Map<string,string>} id del que regala → id del que recibe */
+  function asignar(participantes) {
+    const resultado =
+      (participantes.length >= 4 && intentar(participantes, true)) ||
+      intentar(participantes, false);
+    if (!resultado) {
+      throw new Error('No hay forma de hacer el sorteo con esas parejas. Probá quitar alguna.');
+    }
+    return resultado;
+  }
+
+  AI.SorteoService = { asignar };
+})(window.AI = window.AI || {});
+
+</script>
+<script>
+/**
+ * Persistencia del organizador en el navegador (localStorage), para no perder
+ * la lista si se cierra la pestaña.
+ */
+(function (AI) {
+  'use strict';
+
+  class LocalStorageRepo {
+    constructor(clave) {
+      this.clave = clave;
+    }
+
+    cargar() {
+      try {
+        return JSON.parse(localStorage.getItem(this.clave));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    guardar(datos) {
+      try {
+        localStorage.setItem(this.clave, JSON.stringify(datos));
+      } catch (e) {
+        /* Sin almacenamiento disponible: la app sigue funcionando en memoria. */
+      }
+    }
+  }
+
+  AI.LocalStorageRepo = LocalStorageRepo;
+})(window.AI = window.AI || {});
+
+</script>
+<script>
+/**
+ * Empaqueta el sorteo para compartirlo:
+ *  - Como ARCHIVO: una copia de esta misma página con los datos cifrados adentro.
+ *  - Como LINK: los datos cifrados van en el #hash de la URL (si la app está publicada en la web).
+ * También lee el sorteo compartido al abrir la página.
+ */
+(function (AI) {
+  'use strict';
+
+  const PATRON_DATOS = /<script id="datos-sorteo" type="application\/json">[\s\S]*?<\/script>/;
+
+  function aBase64Url(texto) {
+    const bytes = new TextEncoder().encode(texto);
+    let bin = '';
+    bytes.forEach(b => { bin += String.fromCharCode(b); });
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function desdeBase64Url(s) {
+    s = s.replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    return new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)));
+  }
+
+  class ExportService {
+    constructor() {
+      // Se captura apenas carga la página, antes de que se dibuje nada.
+      this._plantilla = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    }
+
+    /** Solo la versión empaquetada (todo en un archivo) puede copiarse a sí misma. */
+    puedeGenerarArchivo() {
+      return !document.querySelector('script[src], link[rel="stylesheet"][href]') &&
+        PATRON_DATOS.test(this._plantilla);
+    }
+
+    /** Un link solo sirve si la página está publicada en internet. */
+    puedeGenerarLink() {
+      return /^https?:$/.test(location.protocol);
+    }
+
+    generarArchivo(paquete) {
+      const json = JSON.stringify(paquete).replace(/</g, '\\u003c');
+      const etiqueta = '<script id="datos-sorteo" type="application/json">' + json + '<' + '/script>';
+      return this._plantilla.replace(PATRON_DATOS, () => etiqueta);
+    }
+
+    descargarArchivo(paquete) {
+      const html = this.generarArchivo(paquete);
+      const nombre = 'amigo-invisible-' + (paquete.evento.nombre || 'sorteo')
+        .toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+        .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.html';
+      const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = nombre;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      return nombre;
+    }
+
+    generarLink(paquete) {
+      return location.origin + location.pathname + '#s=' + aBase64Url(JSON.stringify(paquete));
+    }
+
+    /** Busca un sorteo compartido: primero en el link, después dentro del archivo. */
+    leerPaquete() {
+      const m = location.hash.match(/^#s=(.+)$/);
+      if (m) {
+        try { return JSON.parse(desdeBase64Url(m[1])); } catch (e) { return { invalido: true }; }
+      }
+      const etiqueta = document.getElementById('datos-sorteo');
+      if (etiqueta) {
+        try { return JSON.parse(etiqueta.textContent); } catch (e) { return { invalido: true }; }
+      }
+      return null;
+    }
+  }
+
+  AI.ExportService = ExportService;
+})(window.AI = window.AI || {});
+
+</script>
+<script>
+/**
+ * MODELO del organizador: datos del evento, participantes y resultado del sorteo.
+ *
+ * Importante: el modelo NUNCA guarda quién le regala a quién en claro, así
+ * el organizador tampoco lo ve: solo queda el resultado ofuscado de cada uno.
+ */
+(function (AI) {
+  'use strict';
+
+  const LIMITES = { nombre: 60, presupuesto: 40, fecha: 10, mensaje: 300 };
+
+  class EventoModel extends AI.Observable {
+    constructor(repositorio) {
+      super();
+      this._repo = repositorio;
+      this.estado = EventoModel.normalizar(repositorio.cargar());
+    }
+
+    static estadoInicial() {
+      return {
+        evento: { nombre: 'Amigo invisible en familia', presupuesto: '', fecha: '', mensaje: '' },
+        participantes: [],
+        resultado: null
+      };
+    }
+
+    static normalizar(datos) {
+      const base = EventoModel.estadoInicial();
+      if (!datos || typeof datos !== 'object') return base;
+      return {
+        evento: Object.assign(base.evento, datos.evento || {}),
+        participantes: Array.isArray(datos.participantes) ? datos.participantes : [],
+        // Resultados viejos (versión con códigos) se descartan.
+        resultado: datos.resultado && datos.resultado.paquete && datos.resultado.paquete.v === 2
+          ? datos.resultado : null
+      };
+    }
+
+    get sorteado() {
+      return !!this.estado.resultado;
+    }
+
+    get participantes() {
+      return this.estado.participantes;
+    }
+
+    buscar(id) {
+      return this.estado.participantes.find(p => p.id === id) || null;
+    }
+
+    get paquete() {
+      return this.sorteado ? this.estado.resultado.paquete : null;
+    }
+
+    // ---- Comandos ----
+
+    actualizarEvento(campo, valor) {
+      this._exigirEditable();
+      if (!(campo in LIMITES)) return;
+      this.estado.evento[campo] = String(valor || '').trim().slice(0, LIMITES[campo]);
+      this._guardar();
+    }
+
+    agregarParticipante(nombre) {
+      this._exigirEditable();
+      const limpio = String(nombre || '').trim().replace(/\s+/g, ' ');
+      if (!limpio) throw new Error('Escribí un nombre.');
+      if (limpio.length > 30 || AI.Cifrado.bytesDeTexto(limpio) > AI.Cifrado.MAX_BYTES) {
+        throw new Error('El nombre es muy largo (máximo 30 letras).');
+      }
+      const repetido = this.estado.participantes
+        .some(p => p.nombre.toLocaleLowerCase() === limpio.toLocaleLowerCase());
+      if (repetido) {
+        throw new Error(`Ya hay alguien llamado "${limpio}". Agregale un apellido o apodo.`);
+      }
+      this.estado.participantes.push({ id: AI.Azar.nuevoId(), nombre: limpio, pareja: null });
+      this._guardar();
+    }
+
+    eliminarParticipante(id) {
+      this._exigirEditable();
+      this.estado.participantes = this.estado.participantes.filter(p => p.id !== id);
+      this.estado.participantes.forEach(p => { if (p.pareja === id) p.pareja = null; });
+      this._guardar();
+    }
+
+    /** Vincula dos personas como pareja (no se regalan entre sí). parejaId vacío = sin pareja. */
+    asignarPareja(id, parejaId) {
+      this._exigirEditable();
+      const persona = this.buscar(id);
+      if (!persona) return;
+      const nueva = parejaId ? this.buscar(parejaId) : null;
+      [persona, nueva].forEach(x => {
+        if (x && x.pareja) {
+          const anterior = this.buscar(x.pareja);
+          if (anterior) anterior.pareja = null;
+          x.pareja = null;
+        }
+      });
+      if (nueva && nueva.id !== persona.id) {
+        persona.pareja = nueva.id;
+        nueva.pareja = persona.id;
+      }
+      this._guardar();
+    }
+
+    sortear() {
+      this._exigirEditable();
+      const lista = this.estado.participantes;
+      if (lista.length < 3) throw new Error('Se necesitan al menos 3 participantes.');
+
+      const asignacion = AI.SorteoService.asignar(lista);
+
+      // Cada resultado se guarda ofuscado con el nombre de quien regala:
+      // no se ve mirando el archivo, solo eligiendo ese nombre en la app.
+      const entradas = lista.map(dador => {
+        const receptor = this.buscar(asignacion.get(dador.id));
+        const sal = AI.Cifrado.generarSal();
+        return { n: dador.nombre, s: sal, c: AI.Cifrado.cifrar(receptor.nombre, dador.nombre, sal) };
+      });
+
+      this.estado.resultado = {
+        paquete: {
+          v: 2,
+          evento: Object.assign({}, this.estado.evento),
+          p: entradas,
+          creado: new Date().toISOString()
+        }
+      };
+      this._guardar();
+    }
+
+    nuevoSorteo() {
+      this.estado.resultado = null;
+      this._guardar();
+    }
+
+    // ---- Internos ----
+
+    _exigirEditable() {
+      if (this.sorteado) {
+        throw new Error('El sorteo ya se hizo. Empezá uno nuevo para cambiar algo.');
+      }
+    }
+
+    _guardar() {
+      this._repo.guardar(this.estado);
+      this.notificar();
+    }
+  }
+
+  AI.EventoModel = EventoModel;
+})(window.AI = window.AI || {});
+
+</script>
+<script>
+/**
+ * MODELO del participante: tiene el sorteo compartido y permite ver el
+ * resultado de un nombre.
+ *
+ * Además recuerda en este dispositivo qué nombre ya se eligió, para avisar si
+ * alguien intenta mirar el de otro desde el mismo celular.
+ */
+(function (AI) {
+  'use strict';
+
+  class RevelacionModel extends AI.Observable {
+    constructor(paquete, repositorio) {
+      super();
+      if (!RevelacionModel.esValido(paquete)) throw new Error('El sorteo compartido está dañado o es de una versión vieja.');
+      this.paquete = paquete;
+      this._repo = repositorio;
+      const visto = repositorio.cargar();
+      this.estado = {
+        revelado: null,
+        // Índice del nombre ya elegido en este dispositivo (o null)
+        yaVisto: visto && Number.isInteger(visto.indice) && paquete.p[visto.indice] ? visto.indice : null
+      };
+    }
+
+    static esValido(p) {
+      return !!p && p.v === 2 && p.evento && Array.isArray(p.p) &&
+        p.p.every(x => x && typeof x.n === 'string' && typeof x.s === 'string' && typeof x.c === 'string');
+    }
+
+    get evento() {
+      return this.paquete.evento;
+    }
+
+    get nombres() {
+      return this.paquete.p.map(x => x.n);
+    }
+
+    nombreDe(indice) {
+      const e = this.paquete.p[Number(indice)];
+      return e ? e.n : null;
+    }
+
+    /** ¿Elegir este nombre sería mirar uno distinto al que ya se vio acá? */
+    esOtraPersona(indice) {
+      return this.estado.yaVisto !== null && this.estado.yaVisto !== Number(indice);
+    }
+
+    revelar(indice) {
+      const i = Number(indice);
+      const entrada = this.paquete.p[i];
+      if (!entrada) throw new Error('Ese nombre no está en la lista.');
+      const destinatario = AI.Cifrado.descifrar(entrada.c, entrada.n, entrada.s);
+      if (destinatario === null) throw new Error('No se pudo leer el resultado. Pedile al organizador que reenvíe el sorteo.');
+
+      this.estado.revelado = { quien: entrada.n, aQuien: destinatario };
+      this.estado.yaVisto = i;
+      this._repo.guardar({ indice: i });
+      this.notificar();
+    }
+
+    ocultar() {
+      this.estado.revelado = null;
+      this.notificar();
+    }
+  }
+
+  AI.RevelacionModel = RevelacionModel;
+})(window.AI = window.AI || {});
+
+</script>
+<script>
+/**
+ * Utilidades compartidas por las vistas.
+ */
+(function (AI) {
+  'use strict';
+
+  function esc(texto) {
+    return String(texto == null ? '' : texto)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function formatearFecha(iso) {
+    if (!iso) return '';
+    const d = new Date(iso + 'T00:00:00');
+    if (isNaN(d)) return iso;
+    return d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  let temporizador = null;
+  function aviso(texto, tipo) {
+    let el = document.getElementById('aviso');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'aviso';
+      el.setAttribute('role', 'status');
+      document.body.appendChild(el);
+    }
+    el.textContent = texto;
+    el.className = 'aviso visible ' + (tipo || 'ok');
+    clearTimeout(temporizador);
+    temporizador = setTimeout(() => { el.className = 'aviso'; }, 3500);
+  }
+
+  async function copiar(texto) {
+    try {
+      await navigator.clipboard.writeText(texto);
+      return true;
+    } catch (e) {
+      const area = document.createElement('textarea');
+      area.value = texto;
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      return ok;
+    }
+  }
+
+  AI.Vista = { esc, formatearFecha, aviso, copiar };
+})(window.AI = window.AI || {});
+
+</script>
+<script>
+/**
+ * VISTA del organizador. Solo dibuja HTML y avisa al controlador qué hizo el
+ * usuario (no toca el modelo directamente).
+ */
+(function (AI) {
+  'use strict';
+
+  const { esc } = AI.Vista;
+
+  class AdminView {
+    constructor(raiz) {
+      this.raiz = raiz;
+      this._manejadores = {};
+      this._escucharEventos();
+    }
+
+    on(evento, fn) {
+      this._manejadores[evento] = fn;
+    }
+
+    _emitir(evento, ...args) {
+      if (this._manejadores[evento]) this._manejadores[evento](...args);
+    }
+
+    _escucharEventos() {
+      this.raiz.addEventListener('submit', e => {
+        if (e.target.matches('[data-form="agregar"]')) {
+          e.preventDefault();
+          this._emitir('agregar', e.target.elements.nombre.value);
+        }
+      });
+      this.raiz.addEventListener('change', e => {
+        const t = e.target;
+        if (t.dataset.campo) this._emitir('editarEvento', t.dataset.campo, t.value);
+        if (t.dataset.pareja) this._emitir('pareja', t.dataset.pareja, t.value);
+      });
+      this.raiz.addEventListener('click', e => {
+        const b = e.target.closest('button[data-accion]');
+        if (b) this._emitir(b.dataset.accion, b.dataset.id);
+      });
+    }
+
+    enfocarNombre() {
+      const input = this.raiz.querySelector('[data-form="agregar"] input');
+      if (input) input.focus();
+    }
+
+    /**
+     * @param {object} estado   estado del EventoModel
+     * @param {object} opciones { puedeDescargar, puedeLink, mensajeGrupo }
+     */
+    render(estado, opciones) {
+      const { evento, participantes, resultado } = estado;
+      const bloqueado = !!resultado;
+      const n = participantes.length;
+
+      this.raiz.innerHTML = `
+        <header class="cabecera">
+          <span class="logo" aria-hidden="true">🎁</span>
+          <div>
+            <h1>Amigo invisible</h1>
+            <p>Panel del organizador</p>
+          </div>
+        </header>
+
+        ${bloqueado ? this._htmlResultado(opciones) : ''}
+
+        <section class="tarjeta ${bloqueado ? 'atenuada' : ''}">
+          <h2><span class="paso">1</span> Datos del evento</h2>
+          ${this._htmlEvento(evento, bloqueado)}
+        </section>
+
+        <section class="tarjeta ${bloqueado ? 'atenuada' : ''}">
+          <h2><span class="paso">2</span> Participantes <span class="contador">${n}</span></h2>
+          ${bloqueado ? '' : `
+            <form class="fila-agregar" data-form="agregar" autocomplete="off">
+              <input name="nombre" placeholder="Nombre (ej: Tía Marta)" maxlength="30" aria-label="Nombre del participante">
+              <button class="boton principal" type="submit">Agregar</button>
+            </form>`}
+          ${n ? this._htmlLista(participantes, bloqueado) : '<p class="vacio">Todavía no agregaste a nadie.</p>'}
+          <p class="ayuda">💑 <strong>Pareja:</strong> esas dos personas no se van a regalar entre sí.</p>
+        </section>
+
+        ${bloqueado ? '' : `
+          <section class="centro">
+            <button class="boton grande principal" data-accion="sortear" ${n < 3 ? 'disabled' : ''}>🎲 Hacer el sorteo</button>
+            <p class="ayuda">${n < 3 ? 'Agregá al menos 3 personas.' : 'Nadie, ni siquiera vos, va a ver quién le regala a quién. Anotá los nombres como los van a buscar (ej: "Abuela Rosa").'}</p>
+          </section>`}
+      `;
+    }
+
+    _htmlEvento(evento, bloqueado) {
+      const dis = bloqueado ? 'disabled' : '';
+      return `
+        <div class="grilla">
+          <label>Nombre del evento
+            <input data-campo="nombre" value="${esc(evento.nombre)}" maxlength="60" ${dis}>
+          </label>
+          <label>Presupuesto por regalo
+            <input data-campo="presupuesto" value="${esc(evento.presupuesto)}" placeholder="Ej: $20.000" maxlength="40" ${dis}>
+          </label>
+          <label>Fecha del intercambio
+            <input type="date" data-campo="fecha" value="${esc(evento.fecha)}" ${dis}>
+          </label>
+        </div>
+        <label>Mensaje para todos (opcional)
+          <textarea data-campo="mensaje" maxlength="300" rows="2" placeholder="Ej: ¡Nos vemos en lo de la abuela el 24 a las 21!" ${dis}>${esc(evento.mensaje)}</textarea>
+        </label>`;
+    }
+
+    _htmlLista(participantes, bloqueado) {
+      const filas = participantes.map(p => {
+        const opciones = participantes
+          .filter(o => o.id !== p.id)
+          .map(o => `<option value="${esc(o.id)}" ${p.pareja === o.id ? 'selected' : ''}>${esc(o.nombre)}</option>`)
+          .join('');
+        return `
+          <li class="participante">
+            <span class="avatar" aria-hidden="true">${esc(p.nombre.charAt(0).toUpperCase())}</span>
+            <span class="nombre">${esc(p.nombre)}</span>
+            <label class="pareja">💑
+              <select data-pareja="${esc(p.id)}" aria-label="Pareja de ${esc(p.nombre)}" ${bloqueado ? 'disabled' : ''}>
+                <option value="">Sin pareja</option>${opciones}
+              </select>
+            </label>
+            ${bloqueado ? '' : `<button class="boton icono" data-accion="eliminar" data-id="${esc(p.id)}" title="Quitar a ${esc(p.nombre)}" aria-label="Quitar a ${esc(p.nombre)}">✕</button>`}
+          </li>`;
+      }).join('');
+      return `<ul class="lista">${filas}</ul>`;
+    }
+
+    _htmlResultado({ puedeDescargar, puedeLink, mensajeGrupo }) {
+      return `
+        <section class="tarjeta destacada">
+          <h2>✅ ¡Sorteo hecho!</h2>
+          <p>Ni vos sabés quién le regala a quién. Cada uno busca su nombre y ve solo el suyo.</p>
+
+          <h3>Paso 1 · Descargá el sorteo${puedeLink ? ' o copiá el link' : ''}</h3>
+          <div class="acciones">
+            <button class="boton principal" data-accion="descargar" ${puedeDescargar ? '' : 'disabled'}>⬇️ Descargar archivo del sorteo</button>
+            ${puedeLink ? '<button class="boton" data-accion="copiarLink">🔗 Copiar link</button>' : ''}
+          </div>
+          ${puedeDescargar ? '' : '<p class="ayuda">Para descargar el archivo abrí la versión empaquetada <code>dist/amigo-invisible.html</code>.</p>'}
+
+          <h3>Paso 2 · Mandalo al grupo de la familia</h3>
+          <p class="mensaje">${esc(mensajeGrupo)}</p>
+          <div class="acciones">
+            <button class="boton chico" data-accion="copiarMensaje">📋 Copiar mensaje</button>
+            <a class="boton chico whatsapp" href="https://wa.me/?text=${encodeURIComponent(mensajeGrupo)}" target="_blank" rel="noopener">Abrir WhatsApp</a>
+          </div>
+          <p class="ayuda">En WhatsApp, adjuntá el archivo descargado al mismo chat${puedeLink ? ' (o pegá el link)' : ''}.</p>
+
+          <div class="derecha">
+            <button class="boton peligro" data-accion="nuevo">Empezar un sorteo nuevo</button>
+          </div>
+        </section>`;
+    }
+  }
+
+  AI.AdminView = AdminView;
+})(window.AI = window.AI || {});
+
+</script>
+<script>
+/**
+ * VISTA del participante: buscar su nombre en la lista, tocarlo y ver a quién le regala.
+ */
+(function (AI) {
+  'use strict';
+
+  const { esc, formatearFecha } = AI.Vista;
+
+  /** Para buscar sin importar mayúsculas ni tildes: "matias" encuentra "Matías". */
+  function simplificar(texto) {
+    return String(texto).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  }
+
+  class RevelacionView {
+    constructor(raiz) {
+      this.raiz = raiz;
+      this._manejadores = {};
+      this._escucharEventos();
+    }
+
+    on(evento, fn) {
+      this._manejadores[evento] = fn;
+    }
+
+    _emitir(evento, ...args) {
+      if (this._manejadores[evento]) this._manejadores[evento](...args);
+    }
+
+    _escucharEventos() {
+      // El filtro de búsqueda es solo visual: no pasa por el modelo.
+      this.raiz.addEventListener('input', e => {
+        if (e.target.matches('[data-buscar]')) this._filtrar(e.target.value);
+      });
+      this.raiz.addEventListener('click', e => {
+        const b = e.target.closest('[data-accion]');
+        if (!b) return;
+        e.preventDefault();
+        this._emitir(b.dataset.accion, b.dataset.indice);
+      });
+    }
+
+    _filtrar(texto) {
+      const buscado = simplificar(texto.trim());
+      let visibles = 0;
+      this.raiz.querySelectorAll('.boton-nombre').forEach(b => {
+        const coincide = simplificar(b.dataset.nombre).includes(buscado);
+        b.hidden = !coincide;
+        if (coincide) visibles++;
+      });
+      const vacio = this.raiz.querySelector('.sin-resultados');
+      if (vacio) vacio.hidden = visibles > 0;
+    }
+
+    render(evento, nombres, estado) {
+      const datos = [
+        evento.presupuesto && `<span class="chip">💰 ${esc(evento.presupuesto)}</span>`,
+        evento.fecha && `<span class="chip">📅 ${esc(formatearFecha(evento.fecha))}</span>`,
+        `<span class="chip">👥 ${nombres.length} participantes</span>`
+      ].filter(Boolean).join('');
+
+      this.raiz.innerHTML = `
+        <header class="cabecera">
+          <span class="logo" aria-hidden="true">🎄</span>
+          <div>
+            <h1>${esc(evento.nombre || 'Amigo invisible')}</h1>
+            <p>Descubrí a quién le tenés que regalar</p>
+          </div>
+        </header>
+
+        <section class="tarjeta">
+          <div class="chips">${datos}</div>
+          ${evento.mensaje ? `<p class="mensaje">${esc(evento.mensaje)}</p>` : ''}
+        </section>
+
+        <section class="tarjeta">
+          ${estado.revelado ? this._htmlRevelado(estado.revelado) : this._htmlLista(nombres, estado)}
+        </section>
+
+        <footer class="pie">
+          <button class="enlace" data-accion="crear">Organizar mi propio sorteo</button>
+        </footer>`;
+    }
+
+    _htmlLista(nombres, estado) {
+      const yaVisto = estado.yaVisto;
+      const botones = nombres.map((n, i) => `
+        <button class="boton-nombre ${yaVisto === i ? 'mio' : ''}" data-accion="elegir" data-indice="${i}" data-nombre="${esc(n)}">
+          <span class="avatar" aria-hidden="true">${esc(n.charAt(0).toUpperCase())}</span>
+          <span>${esc(n)}</span>
+          ${yaVisto === i ? '<span class="etiqueta">vos</span>' : ''}
+        </button>`).join('');
+
+      return `
+        <h2>¿Quién sos?</h2>
+        ${yaVisto !== null ? `
+          <p class="recordatorio"><span>👋 En este celular ya viste el tuyo, <strong>${esc(nombres[yaVisto])}</strong>.</span>
+            <button class="boton chico" data-accion="elegir" data-indice="${yaVisto}">Ver de nuevo</button></p>` : ''}
+        <input class="buscador" data-buscar type="search" placeholder="🔎 Buscá tu nombre…" aria-label="Buscá tu nombre" autocomplete="off">
+        <div class="lista-nombres">${botones}</div>
+        <p class="sin-resultados" hidden>No aparece ese nombre. Fijate cómo te anotó el organizador.</p>
+        <p class="ayuda centro">Tocá tu nombre. ¡No toques el de otro que arruinás la sorpresa! 😅</p>`;
+    }
+
+    _htmlRevelado({ quien, aQuien }) {
+      return `
+        <div class="revelado">
+          <p>¡Hola, <strong>${esc(quien)}</strong>! 👋</p>
+          <p>Este año te toca regalarle a…</p>
+          <div class="caja-regalo" aria-hidden="true">🎁</div>
+          <p class="nombre-secreto">${esc(aQuien)}</p>
+          <p class="ayuda">🤫 Shhh… que no se entere nadie.</p>
+          <button class="boton" data-accion="ocultar">🙈 Ocultar</button>
+        </div>`;
+    }
+
+    renderError(mensaje) {
+      this.raiz.innerHTML = `
+        <section class="tarjeta centro">
+          <h2>😕 Algo salió mal</h2>
+          <p>${esc(mensaje)}</p>
+          <p class="ayuda">Pedile al organizador que te reenvíe el archivo o el link.</p>
+        </section>`;
+    }
+  }
+
+  AI.RevelacionView = RevelacionView;
+})(window.AI = window.AI || {});
+
+</script>
+<script>
+/**
+ * CONTROLADOR del organizador: traduce lo que hace el usuario en la vista a
+ * comandos del modelo, y vuelve a dibujar cuando el modelo cambia.
+ */
+(function (AI) {
+  'use strict';
+
+  class AdminController {
+    constructor(modelo, vista, exportador) {
+      this.modelo = modelo;
+      this.vista = vista;
+      this.exportador = exportador;
+
+      this.modelo.suscribir(() => this.actualizar());
+
+      vista.on('agregar', nombre => this._seguro(() => {
+        this.modelo.agregarParticipante(nombre);
+        this.vista.enfocarNombre();
+      }));
+      vista.on('eliminar', id => this._seguro(() => this.modelo.eliminarParticipante(id)));
+      vista.on('pareja', (id, parejaId) => this._seguro(() => this.modelo.asignarPareja(id, parejaId)));
+      vista.on('editarEvento', (campo, valor) => this._seguro(() => this.modelo.actualizarEvento(campo, valor)));
+      vista.on('sortear', () => this._sortear());
+      vista.on('descargar', () => this._descargar());
+      vista.on('copiarLink', () => this._copiarLink());
+      vista.on('copiarMensaje', id => this._copiarMensaje(id));
+      vista.on('nuevo', () => this._nuevo());
+
+      this.actualizar();
+    }
+
+    actualizar() {
+      this.vista.render(this.modelo.estado, {
+        puedeDescargar: this.exportador.puedeGenerarArchivo(),
+        puedeLink: this.exportador.puedeGenerarLink(),
+        mensajeGrupo: this._mensajeGrupo()
+      });
+    }
+
+    _mensajeGrupo() {
+      const evento = this.modelo.estado.evento.nombre || 'Amigo invisible';
+      return `🎄 ¡Ya está el sorteo de "${evento}"! 🎁\n` +
+        'Abran el archivo, busquen SU nombre, tóquenlo y van a ver a quién le tienen que regalar.\n' +
+        '¡No toquen el nombre de otro que se arruina la sorpresa! 🤫';
+    }
+
+    _sortear() {
+      const n = this.modelo.participantes.length;
+      if (!confirm(`¿Hacer el sorteo con ${n} personas? Después no vas a poder editar la lista.`)) return;
+      this._seguro(() => {
+        this.modelo.sortear();
+        AI.Vista.aviso('¡Listo! Ahora descargá el sorteo y mandalo al grupo.');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
+    _descargar() {
+      this._seguro(() => {
+        const nombre = this.exportador.descargarArchivo(this.modelo.paquete);
+        AI.Vista.aviso(`Se descargó "${nombre}". Mandalo al grupo de la familia.`);
+      });
+    }
+
+    async _copiarLink() {
+      const ok = await AI.Vista.copiar(this.exportador.generarLink(this.modelo.paquete));
+      AI.Vista.aviso(ok ? 'Link copiado. Pegalo en el grupo de la familia.' : 'No se pudo copiar el link.', ok ? 'ok' : 'error');
+    }
+
+    async _copiarMensaje() {
+      const ok = await AI.Vista.copiar(this._mensajeGrupo());
+      AI.Vista.aviso(ok ? 'Mensaje copiado. Pegalo en el grupo junto con el archivo.' : 'No se pudo copiar.', ok ? 'ok' : 'error');
+    }
+
+    _nuevo() {
+      if (!confirm('¿Empezar un sorteo nuevo? El archivo que ya mandaste queda viejo y vas a tener que mandar el nuevo. La lista de participantes se conserva.')) return;
+      this.modelo.nuevoSorteo();
+    }
+
+    _seguro(fn) {
+      try {
+        fn();
+      } catch (e) {
+        AI.Vista.aviso(e.message, 'error');
+      }
+    }
+  }
+
+  AI.AdminController = AdminController;
+})(window.AI = window.AI || {});
+
+</script>
+<script>
+/**
+ * CONTROLADOR del participante.
+ */
+(function (AI) {
+  'use strict';
+
+  class RevelacionController {
+    constructor(modelo, vista) {
+      this.modelo = modelo;
+      this.vista = vista;
+
+      this.modelo.suscribir(() => this.actualizar());
+      vista.on('elegir', indice => this._elegir(indice));
+      vista.on('ocultar', () => this.modelo.ocultar());
+      vista.on('crear', () => {
+        if (!confirm('¿Ir al panel para organizar un sorteo propio?')) return;
+        location.hash = 'admin';
+        location.reload();
+      });
+
+      this.actualizar();
+    }
+
+    _elegir(indice) {
+      const nombre = this.modelo.nombreDe(indice);
+      if (!nombre) return;
+
+      if (this.modelo.esOtraPersona(indice)) {
+        const anterior = this.modelo.nombreDe(this.modelo.estado.yaVisto);
+        if (!confirm(`En este celular ya se vio el de ${anterior}.\n\n¿Sos ${nombre} y estás usando el mismo celular? Si no, ¡no espíes! 👀`)) return;
+      } else if (this.modelo.estado.yaVisto === null) {
+        if (!confirm(`¿Sos ${nombre}?`)) return;
+      }
+
+      try {
+        this.modelo.revelar(indice);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (e) {
+        AI.Vista.aviso(e.message, 'error');
+      }
+    }
+
+    actualizar() {
+      this.vista.render(this.modelo.evento, this.modelo.nombres, this.modelo.estado);
+    }
+  }
+
+  AI.RevelacionController = RevelacionController;
+})(window.AI = window.AI || {});
+
+</script>
+<script>
+/**
+ * Punto de entrada: decide qué pantalla mostrar.
+ *  - Si la página trae un sorteo compartido → pantalla del participante.
+ *  - Si no (o si la URL termina en #admin) → panel del organizador.
+ */
+(function (AI) {
+  'use strict';
+
+  // Debe crearse antes de dibujar nada: guarda una copia limpia de la página.
+  const exportador = new AI.ExportService();
+  const raiz = document.getElementById('app');
+  const paquete = exportador.leerPaquete();
+
+  if (paquete && location.hash !== '#admin') {
+    const vista = new AI.RevelacionView(raiz);
+    try {
+      const repoVisto = new AI.LocalStorageRepo('amigo-invisible:visto:' + (paquete.creado || ''));
+      new AI.RevelacionController(new AI.RevelacionModel(paquete, repoVisto), vista);
+    } catch (e) {
+      vista.renderError(e.message);
+    }
+  } else {
+    const modelo = new AI.EventoModel(new AI.LocalStorageRepo('amigo-invisible:v1'));
+    new AI.AdminController(modelo, new AI.AdminView(raiz), exportador);
+  }
+})(window.AI = window.AI || {});
+
+</script></body></html>
